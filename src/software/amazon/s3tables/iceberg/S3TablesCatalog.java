@@ -333,6 +333,7 @@ public class S3TablesCatalog extends BaseMetastoreCatalog
                 ListNamespacesResponse response = tablesClient.listNamespaces(
                     ListNamespacesRequest.builder()
                         .tableBucketARN(catalogOptions.get(CatalogProperties.WAREHOUSE_LOCATION))
+                        .continuationToken(continuationToken)                        
                         .build()
                 );
                 results.addAll(
@@ -440,6 +441,7 @@ public class S3TablesCatalog extends BaseMetastoreCatalog
                             .tableBucketARN(catalogOptions.get(CatalogProperties.WAREHOUSE_LOCATION))
                             .namespace(namespace.level(0))
                             .maxTables(100)
+                            .continuationToken(continuationToken)                    
                             .build()
             );
             results.addAll(

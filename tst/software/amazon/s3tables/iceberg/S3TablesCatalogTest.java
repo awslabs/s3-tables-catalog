@@ -152,7 +152,10 @@ public class S3TablesCatalogTest {
         when(mockClient.listTables(any(ListTablesRequest.class))).thenReturn(response1).thenReturn(response2);
 
         List<TableIdentifier> identifierList = catalog.listTables(namespace);
-        verify(mockClient, times(2)).listTables(any(ListTablesRequest.class));
+        ArgumentCaptor<ListTablesRequest> tablesRequests = ArgumentCaptor.forClass(ListTablesRequest.class);
+        verify(mockClient, times(2)).listTables(tablesRequests.capture());
+        assertThat(tablesRequests.getAllValues().get(0).continuationToken()).isNull();
+        assertThat(tablesRequests.getAllValues().get(1).continuationToken()).isEqualTo("token");        
         assertThat(identifierList.size()).isEqualTo(5);
 
         for(int i =0; i < identifierList.size(); i++) {
@@ -192,7 +195,10 @@ public class S3TablesCatalogTest {
             )).build());
 
     List<Namespace> namespaceList = catalog.listNamespaces(Namespace.empty());
-    verify(mockClient, times(2)).listNamespaces(any(ListNamespacesRequest.class));
+    ArgumentCaptor<ListNamespacesRequest> namespacesRequests = ArgumentCaptor.forClass(ListNamespacesRequest.class);
+    verify(mockClient, times(2)).listNamespaces(namespacesRequests.capture());
+    assertThat(namespacesRequests.getAllValues().get(0).continuationToken()).isNull();
+    assertThat(namespacesRequests.getAllValues().get(1).continuationToken()).isEqualTo("token");      
     assertThat(namespaceList.size()).isEqualTo(6);
 
     for(int i =0; i < namespaceList.size(); i++) {
